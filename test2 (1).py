@@ -761,10 +761,9 @@ def calc_price_targets(
     # ── Hitung ATR sebagai proxy volatilitas ─────────────────────────
     tail      = df.tail(n + 1).copy()
     prev_close = tail["close"].shift(1)
-    true_range = (
-        tail[["high", "close"]].max(axis=1) -
-        tail[["low"]].join(prev_close.rename("prev")).min(axis=1)
-    )
+    high_prevclose = pd.concat([tail["high"], prev_close], axis=1)
+    low_prevclose  = pd.concat([tail["low"], prev_close], axis=1)
+    true_range = high_prevclose.max(axis=1) - low_prevclose.min(axis=1)
     atr_pct = float(true_range.iloc[1:].mean() / price * 100)
     atr_pct = max(0.1, min(atr_pct, 10.0))  # clamp 0.1–10%
 
